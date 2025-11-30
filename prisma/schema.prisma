@@ -1,0 +1,41 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Example job model for the job crawler
+model Job {
+  id          String   @id @default(cuid())
+  title       String
+  company     String
+  location    String?
+  description String?
+  salary      String?
+  url         String   @unique
+  source      String   // Which job site this came from
+  datePosted  DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("jobs")
+}
+
+// Model to track crawling sessions
+model CrawlSession {
+  id        String   @id @default(cuid())
+  source    String   // Job site name
+  startedAt DateTime @default(now())
+  endedAt   DateTime?
+  status    String   @default("running") // running, completed, failed
+  jobsFound Int      @default(0)
+  errors    String?
+  
+  @@map("crawl_sessions")
+}
